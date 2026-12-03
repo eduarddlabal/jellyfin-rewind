@@ -22,6 +22,7 @@
       ?.[rankingMetric][informationSource]?.slice(1, 5); // first album excluded
     const randomAlbumId = Math.floor(Math.random() * topAlbums.length);
     const randomAlbum = topAlbums[randomAlbumId];
+    if (!randomAlbum) return;
     console.log(`randomAlbum:`, randomAlbum);
     showPlaying(`#top-albums-visualizer`, randomAlbumId + 1, 5);
 
@@ -30,7 +31,7 @@
     let randomTrack = albumsTracks[randomTrackId];
     console.log(`randomTrack:`, randomTrack);
 
-    fadeToNextTrack({ id: randomTrack.Id });
+    if (randomTrack) fadeToNextTrack({ id: randomTrack.Id });
   }
 
   export function onEnter() {

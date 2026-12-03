@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import Header from "$lib/components/Header.svelte";
-  import { importOfflinePlayback } from "$lib/utility/offlineImport";
+  import { prepareOfflinePlaybackImport } from "$lib/utility/offlineImport";
   import { uploadOfflinePlaybackBatched } from "$lib/jellyfin/queries/api/playbackReporting";
   import jellyfin from "$lib/jellyfin/index";
   import ShareIcon from "$lib/components/icons/ShareIcon.svelte";
@@ -9,7 +9,8 @@
 
   let importingOfflinePlayback = $state(false);
   // let finampOfflineExportDialogOpen = $state(false);
-  let offlinePlayback;
+  let importResult = $state("");
+  let importError = $state("");
 </script>
 
 <div class="p-4 pb-20">
@@ -59,8 +60,8 @@
         }`}
       >
         <span>Import Offline Playback History</span>
-        <span class="font-bold text-[1.1rem] text-orange-800">
-          Only import once per Finamp install!
+        <span class="font-bold text-[1.1rem] text-sky-100">
+          Already imported plays are skipped.
         </span>
       </label>
       <!-- svelte-ignore event_directive_deprecated -->
@@ -78,37 +79,44 @@
           }
           try {
             importingOfflinePlayback = true;
+            importResult = importError = ``;
             //@ts-ignore
             input.disabled = true;
-            offlinePlayback = await importOfflinePlayback(
+            const plan = await prepareOfflinePlaybackImport(
               //@ts-ignore
               e.target.files[0],
             );
-            if (!offlinePlayback) {
-              console.error(`No offline playback data found after import.`);
-              return;
-            }
-            console.log(`offlinePlayback:`, offlinePlayback);
-            console.log(
-              `missing playDurations:`,
-              offlinePlayback.filter((x) => !x.PlayDuration),
-            );
 
             // import plays to server
-            await uploadOfflinePlaybackBatched(offlinePlayback);
+            await uploadOfflinePlaybackBatched(plan.plays);
 
-            goto("/importLastYearsReport");
+            importResult =
+              `Imported ${plan.plays.length} plays. Skipped ${plan.duplicates} duplicates, ${plan.missingTracks} plays of unknown tracks and ${plan.invalidLines} unreadable lines.`;
           } catch (err) {
             console.error(
               `Error while importing offline playback data:`,
               err,
             );
+            importError = `${err}`;
           }
           //@ts-ignore
           input.disabled = false;
+          //@ts-ignore: allow choosing the same file again
+          input.value = ``;
           importingOfflinePlayback = false;
         }}
       />
+
+      {#if importResult}
+        <p class="mt-4 px-6 text-balance font-semibold text-green-400">
+          {importResult}
+        </p>
+      {/if}
+      {#if importError}
+        <p class="mt-4 px-6 text-balance font-semibold text-red-400">
+          {importError}
+        </p>
+      {/if}
 
       {#if importingOfflinePlayback}
         <p class="mt-8 px-10 text-xl text-balance font-semibold text-gray-300">
@@ -123,7 +131,7 @@
             class="px-2 py-1 rounded-lg mt-4 text-sm border-gray-400 hover:bg-gray-300 border-2 hover:bg-[#0085B2] font-medium text-gray-200 flex flex-row gap-4 items-center mx-auto hover:text-white"
             onclick={() => goto("/importLastYearsReport")}
           >
-            <span>Continue without importing</span>
+            <span>{importResult ? `Continue` : `Continue without importing`}</span>
           </button>
         </div>
       {/if}

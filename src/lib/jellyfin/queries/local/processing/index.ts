@@ -95,8 +95,10 @@ const execute = async (): Promise<Result<ProcessingResults>> => {
       preferSmallBatchSize ? 200 : 2000,
     );
     if (!tracksResult.success) {
-      console.warn(`No tracks found for library:`, library.Name);
-      continue;
+      return logAndReturn("processing", {
+        success: false,
+        reason: `Couldn't load the tracks of ${library.Name}: ${(tracksResult as { reason?: string }).reason}`,
+      });
     }
     const tracks = tracksResult.data.Items;
 

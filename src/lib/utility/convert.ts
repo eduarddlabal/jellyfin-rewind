@@ -22,6 +22,7 @@ import { getFeatureDelta } from "./oldReportDelta.ts";
 import { logAndReturn } from "./logging.ts";
 import { version } from "$app/environment";
 import { getCurrentWritableValue } from "./other.ts";
+import { countPlayed, longestStreak } from "./stats.ts";
 
 export async function processingResultToRewindReport(
   result: ProcessingResults,
@@ -64,55 +65,10 @@ export async function processingResultToRewindReport(
 
     const mostSuccessivePlaysForTrack = !$playbackReportingAvailable
       ? undefined
-      : [
-        result.listensCache.entries.toSorted(
-          ([, listenA], [, listenB]) =>
-            listenB.data.dateCreated.getTime() -
-            listenA.data.dateCreated.getTime(),
-        ).reduce(
-          (acc, [, listen]) => {
-            const player =
-              `${listen.data.clientName} - ${listen.data.deviceName}`;
-            if (!acc.currentStreaks[player]) {
-              acc.currentStreaks[player] = [];
-            }
-            if (
-              listen.data.itemId === track.id
-            ) {
-              if (
-                acc.lastPlayedTracks[player] === track.id &&
-                // filter out gaps larger than 24h
-                (result.listensCache.get(acc.currentStreaks[player].at(-1))
-                    ?.dateCreated.getTime() ?? 0) >=
-                  (listen.data.dateCreated.getTime() - 1000 * 60 * 60 * 24)
-              ) {
-                acc.currentStreaks[player].push(listen.data.rowId!);
-              } else {
-                acc.currentStreaks[player] = [listen.data.rowId!];
-              }
-            } else {
-              acc.currentStreaks[player] = [];
-            }
-            for (const playerKey in acc.currentStreaks) {
-              if (acc.currentStreaks[playerKey].length > acc.maxStreak.length) {
-                acc.maxStreak = acc.currentStreaks[playerKey];
-              }
-            }
-            return acc;
-          },
-          {
-            currentStreaks: {} as Record<string, string[]>,
-            lastPlayedTracks: {} as Record<string, string>,
-            maxStreak: [] as string[],
-          },
-        ),
-      ].map((streakInfo) => ({
-        playCount: streakInfo.maxStreak.length,
-        totalDuration: streakInfo.maxStreak.reduce((sum, listenId) => {
-          const listen = result.listensCache.get(listenId);
-          return sum + (listen ? listen.playDuration : 0);
-        }, 0),
-      }))[0];
+      : longestStreak(
+        result.listensCache.entries.map(([, listen]) => listen.data),
+        track.id,
+      );
 
     return {
       id: track.id,
@@ -398,9 +354,9 @@ export async function processingResultToRewindReport(
       //TODO add this for genres
       lastPlayed: null,
       totalPlayDuration: {
-        playbackReport: value.counters.playbackReporting.listenDuration,
-        jellyfin: value.counters.jellyfin.listenDuration,
-        average: value.counters.average.listenDuration,
+        playbackReport: value.counters.playbackReporting.listenDuration / 60,
+        jellyfin: value.counters.jellyfin.listenDuration / 60,
+        average: value.counters.average.listenDuration / 60,
       },
     };
   };
@@ -569,9 +525,9 @@ export async function processingResultToRewindReport(
             (result.generalCounter.jellyfin.listenDuration / 3600).toFixed(1),
           ),
         },
-        uniqueTracksPlayed: result.tracksCache.len,
-        uniqueAlbumsPlayed: result.albumsCache.len,
-        uniqueArtistsPlayed: result.artistCache.len,
+        uniqueTracksPlayed: countPlayed(result.tracksCache),
+        uniqueAlbumsPlayed: countPlayed(result.albumsCache),
+        uniqueArtistsPlayed: countPlayed(result.artistCache),
         playbackMethods: {
           playCount: result.playbackCache.entries.reduce(
             (current, [method, value]) => {
@@ -646,7 +602,7 @@ export async function processingResultToRewindReport(
             (sum, [_day, value]) =>
               sum + value.counters.playbackReporting.listenDuration / 60,
             0,
-          ) / result.dayOfYear.len,
+          ) / (result.dayOfYear.len || 1),
           median: (() => {
             const durations = result.dayOfYear.entries
               .map(([_day, value]) =>
@@ -654,6 +610,7 @@ export async function processingResultToRewindReport(
               )
               .sort((a, b) => a - b);
             const mid = Math.floor(durations.length / 2);
+            if (durations.length === 0) return 0;
             return durations.length % 2 !== 0
               ? durations[mid]
               : (durations[mid - 1] + durations[mid]) / 2;

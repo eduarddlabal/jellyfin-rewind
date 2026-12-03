@@ -485,7 +485,7 @@ export type RewindReport = {
     };
     featureDelta?: {
       listeningActivityDifference: {
-        uniquePlays: {
+        uniquePlays?: {
           tracks: number;
           albums: number;
           artists: number;

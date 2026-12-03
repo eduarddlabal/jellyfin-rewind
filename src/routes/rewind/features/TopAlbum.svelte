@@ -19,6 +19,7 @@
     const topAlbumByDuration = $rewindReport.jellyfinRewindReport
       .albums?.[rankingMetric][informationSource]?.[0];
     console.log(`topAlbumByDuration:`, topAlbumByDuration);
+    if (!topAlbumByDuration) return;
 
     let albumsTracks = await loadTracksForGroup(
       topAlbumByDuration.id,
@@ -28,7 +29,7 @@
     let randomTrack = albumsTracks[randomTrackId];
     console.log(`randomTrack:`, randomTrack);
 
-    fadeToNextTrack({ id: randomTrack.Id });
+    if (randomTrack) fadeToNextTrack({ id: randomTrack.Id });
   }
 
   export function onEnter() {

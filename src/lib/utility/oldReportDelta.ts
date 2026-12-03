@@ -3,23 +3,13 @@ import type {
   LightRewindReport,
   RewindReport,
 } from "$lib/types.ts";
+import { year } from "$lib/globals.ts";
+import { isLegacyReport, parseRewindReport } from "./reportImport.ts";
 
-export function importRewindReport(
+export async function importRewindReport(
   fileHandle: Blob,
 ): Promise<FullRewindReport | LightRewindReport> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      resolve(
-        JSON.parse(typeof reader.result === "string" ? reader.result : "{}"),
-      );
-    };
-    reader.onerror = () => {
-      reader.abort();
-      reject(new Error("Error loading rewind report"));
-    };
-    reader.readAsText(fileHandle);
-  });
+  return parseRewindReport(await fileHandle.text(), year);
 }
 
 export function getFeatureDelta(
@@ -30,7 +20,8 @@ export function getFeatureDelta(
   console.log(`newReport:`, newReport);
 
   // calculate difference in listening activity
-  const uniquePlays = {
+  // old reports counted the whole library here, so there is nothing to compare
+  const uniquePlays = isLegacyReport(oldReport) ? undefined : {
     albums: newReport.jellyfinRewindReport.generalStats.uniqueAlbumsPlayed -
       oldReport.jellyfinRewindReport.generalStats.uniqueAlbumsPlayed,
     artists: newReport.jellyfinRewindReport.generalStats.uniqueArtistsPlayed -

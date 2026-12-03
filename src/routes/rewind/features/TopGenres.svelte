@@ -36,7 +36,7 @@
     let randomTrack = genresTracks[randomTrackId];
     console.log(`randomTrack:`, randomTrack);
 
-    fadeToNextTrack({ id: randomTrack.Id });
+    if (randomTrack) fadeToNextTrack({ id: randomTrack.Id });
   }
 
   export function onEnter() {

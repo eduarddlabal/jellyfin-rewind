@@ -9,6 +9,7 @@ import type {
 } from "$lib/types.ts";
 import { logAndReturn } from "$lib/utility/logging.ts";
 import { stringToUrl } from "$lib/utility/other.ts";
+import { parseSqlUtc, utcDateCreatedSql } from "$lib/utility/offlinePlays.ts";
 
 class Jellyfin {
   token?: string;
@@ -399,7 +400,12 @@ class Jellyfin {
     );
 
     // make sql query
-    let query = `SELECT ${headers.join(", ")} FROM PlaybackActivity`;
+    const columnsSql = headers.map((header) =>
+      header === "DateCreated"
+        ? `${utcDateCreatedSql} AS DateCreated`
+        : header
+    );
+    let query = `SELECT ${columnsSql.join(", ")} FROM PlaybackActivity`;
     query += ` WHERE ${modifiers.conditions.join(" AND ")}`;
     query += modifiers.groupBy ? ` GROUP BY ${modifiers.groupBy}` : "";
     query += modifiers.orderBy ? ` ORDER BY ${modifiers.orderBy}` : "";
@@ -440,7 +446,7 @@ class Jellyfin {
         const value = modifiers.toInt.includes(column)
           ? Number(cell)
           : modifiers.toDate.includes(column)
-          ? new Date(cell.replace(" ", "T") + "Z") //!!! the plugin doesn't return proper ISO strings, so JavaScript assumes local time when parsing
+          ? parseSqlUtc(cell)
           : cell;
         // @ts-expect-error ts doesnt understand that item is indexable
         item[column] = value;

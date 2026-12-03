@@ -26,6 +26,10 @@
       to Jellyfin Rewind <span class="font-bold text-[#00A4DC]">{year}</span>!
     </h2>
   </div>
+  <p class="text-sm font-semibold text-orange-400">
+    Totally unofficial, AI-written fork. Not supported by the original author,
+    use at your own risk.
+  </p>
   <p class="mb-8">
     Just follow the guide to log into your server, but don't worry all the
     communication stays between your server and your browser.<br />

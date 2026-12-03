@@ -271,9 +271,10 @@
             more streams than last year
           </div>
         {/if}
+        {#if $rewindReport.jellyfinRewindReport?.featureDelta?.listeningActivityDifference?.uniquePlays}
         <div class="flex flex-row flex-wrap justify-around gap-4">
           {#if           ($rewindReport.jellyfinRewindReport?.featureDelta
-            ?.listeningActivityDifference?.uniquePlays.tracks ?? 0) >=
+            ?.listeningActivityDifference?.uniquePlays?.tracks ?? 0) >=
             0}
             <div class="text-center">
               <span
@@ -284,14 +285,14 @@
                     $rewindReport.jellyfinRewindReport
                       ?.featureDelta
                       ?.listeningActivityDifference?.uniquePlays
-                      .tracks ?? 0,
+                      ?.tracks ?? 0,
                   ),
                 )
               }</span><br />more tracks
             </div>
           {/if}
           {#if           ($rewindReport.jellyfinRewindReport?.featureDelta
-            ?.listeningActivityDifference?.uniquePlays.artists ??
+            ?.listeningActivityDifference?.uniquePlays?.artists ??
             0) >= 0}
             <div class="text-center">
               <span
@@ -302,14 +303,14 @@
                     $rewindReport.jellyfinRewindReport
                       ?.featureDelta
                       ?.listeningActivityDifference?.uniquePlays
-                      .artists ?? 0,
+                      ?.artists ?? 0,
                   ),
                 )
               }</span><br />more artists
             </div>
           {/if}
           {#if           ($rewindReport.jellyfinRewindReport?.featureDelta
-            ?.listeningActivityDifference?.uniquePlays.albums ?? 0) >=
+            ?.listeningActivityDifference?.uniquePlays?.albums ?? 0) >=
             0}
             <div class="text-center">
               <span
@@ -320,13 +321,14 @@
                     $rewindReport.jellyfinRewindReport
                       ?.featureDelta
                       ?.listeningActivityDifference?.uniquePlays
-                      .albums ?? 0,
+                      ?.albums ?? 0,
                   ),
                 )
               }</span><br />more albums
             </div>
           {/if}
         </div>
+        {/if}
       </div>
     {/if}
   </div>

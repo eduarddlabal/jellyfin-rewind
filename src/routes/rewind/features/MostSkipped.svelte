@@ -33,7 +33,7 @@
     showPlaying(`#most-skipped-tracks-visualizer`, randomTrackId, 5);
 
     console.log(`randomTrack:`, randomTrack);
-    fadeToNextTrack(randomTrack);
+    if (randomTrack) fadeToNextTrack(randomTrack);
   }
 
   export function onEnter() {

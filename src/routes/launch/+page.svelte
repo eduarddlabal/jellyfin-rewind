@@ -2,7 +2,7 @@
   import { goto } from "$app/navigation";
   import RocketIcon from "$lib/components/icons/RocketIcon.svelte";
   import JellyfinRewindLogo from "$lib/components/JellyfinRewindLogo.svelte";
-  import { rewindReport } from "$lib/globals";
+  import { rewindReport, year } from "$lib/globals";
   import jellyfin from "$lib/jellyfin";
   import { onMount } from "svelte";
 
@@ -28,19 +28,8 @@
   <div class="info mt-8 text-start flex flex-col gap-2">
     <h4 class="text-xl font-semibold">Before You Launch...</h4>
     <p>
-      This year we've completely re-made Jellyfin Rewind from scratch, to make
-      it more maintainable for the future.
-    </p>
-    <p>
-      Like always, we barely finished it in time, so there might be more bugs
-      than usual.
-    </p>
-    <p>
-      If you find any bugs, please let us know over on <a
-        class="text-[#00A4DC] font-bold underline hover:text-[#0085B2]"
-        href="https://github.com/Chaphasilor/jellyfin-rewind/issues"
-        target="_blank"
-      >our GitHub repo</a>!
+      This is a totally unofficial, AI-written fork of Jellyfin Rewind for {year}. If the
+      year isn't over yet, the report only covers what you've played so far.
     </p>
     <!--TODO fix mobile/touchpad For the best Experience we also recommend checking out your Rewind on a PC or Laptop. -->
   </div>

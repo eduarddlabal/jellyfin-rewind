@@ -1,13 +1,23 @@
+> [!WARNING]
+> **Totally unofficial fork.** The changes for 2026 were "vibe coded": written by
+> an AI assistant (Claude) for someone who doesn't know how either this fork or
+> the original program works internally. They were only tested against a fake
+> Jellyfin server, never a real one. No support, no guarantees. The offline
+> import **writes to your Playback Reporting database**, so back it up first.
+>
+> This fork is not affiliated with or endorsed by the author of the
+> [original Jellyfin Rewind](https://github.com/Chaphasilor/jellyfin-rewind).
+> Please don't report problems with this fork to them.
+
 ![Jellyfin Rewind Banner](static/media/banner-dark.png)
 
 # Jellyfin Rewind
 
-## Welcome to Jellyfin Rewind 2025
+## Welcome to Jellyfin Rewind 2026
 
-<!-- > [!IMPORTANT]
-> Jellyfin Rewind 2025 **will launch on December 31st 2025** (2025-12-31)!
-> If you want to be notified when it's time to review your listening habits of this year, **subscribe to release updates** by `watch`ing this repository.
-> See you then! - Chaphasilor -->
+> Unofficial local update of the 2025 release. The target year can be changed at
+> build time with `VITE_TARGET_YEAR`. Tests:
+> `deno test --allow-all --no-check --unstable-sloppy-imports tests/`
 
 ### How to use
 

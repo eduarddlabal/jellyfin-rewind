@@ -5,6 +5,7 @@
   import { importRewindReport } from "$lib/utility/oldReportDelta";
 
   let importingLastYearsReport = $state(false);
+  let importError = $state("");
 </script>
 
 <div class="p-4">
@@ -44,6 +45,7 @@
           }
           try {
             importingLastYearsReport = true;
+            importError = ``;
             //@ts-ignore
             input.disabled = true;
             //@ts-ignore
@@ -54,12 +56,21 @@
             // console.log(`featureDelta:`, featureDelta)
           } catch (err) {
             console.error(`Error while importing rewind report:`, err);
+            importError = `${err}`;
           }
           //@ts-ignore
           input.disabled = false;
+          //@ts-ignore: allow choosing the same file again
+          input.value = ``;
           importingLastYearsReport = false;
         }}
       />
+
+      {#if importError}
+        <p class="mt-4 px-6 text-balance font-semibold text-red-400">
+          {importError}
+        </p>
+      {/if}
 
       {#if importingLastYearsReport}
         <p

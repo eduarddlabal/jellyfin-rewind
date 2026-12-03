@@ -55,6 +55,9 @@
     </div>
   </div>
 
+  {#if       !$rewindReport.jellyfinRewindReport?.featureDelta ||
+        $rewindReport.jellyfinRewindReport.featureDelta
+          .listeningActivityDifference.uniquePlays}
   <div class="mt-28 w-full px-10 flex flex-col items-center gap-3">
     <span class="font-semibold text-xl mb-3">You listened to</span>
     <div>
@@ -65,7 +68,7 @@
             ? showAsNumber(
               Math.abs(
                 $rewindReport.jellyfinRewindReport?.featureDelta
-                  ?.listeningActivityDifference?.uniquePlays.tracks ??
+                  ?.listeningActivityDifference?.uniquePlays?.tracks ??
                   0,
               ),
             )
@@ -74,7 +77,7 @@
         {
           !extraFeatures().listeningActivityDifference ||
               ($rewindReport.jellyfinRewindReport?.featureDelta
-                  ?.listeningActivityDifference?.uniquePlays.tracks ??
+                  ?.listeningActivityDifference?.uniquePlays?.tracks ??
                   0) >= 0
             ? `more`
             : `less`
@@ -89,7 +92,7 @@
               Math.abs(
                 $rewindReport.jellyfinRewindReport?.featureDelta
                   ?.listeningActivityDifference?.uniquePlays
-                  .artists ?? 0,
+                  ?.artists ?? 0,
               ),
             )
             : `???`
@@ -98,7 +101,7 @@
           !extraFeatures().listeningActivityDifference ||
               ($rewindReport.jellyfinRewindReport?.featureDelta
                   ?.listeningActivityDifference?.uniquePlays
-                  .artists ?? 0) >= 0
+                  ?.artists ?? 0) >= 0
             ? `more`
             : `less`
         } unique artists.</span>
@@ -111,7 +114,7 @@
             ? showAsNumber(
               Math.abs(
                 $rewindReport.jellyfinRewindReport?.featureDelta
-                  ?.listeningActivityDifference?.uniquePlays.albums ??
+                  ?.listeningActivityDifference?.uniquePlays?.albums ??
                   0,
               ),
             )
@@ -120,13 +123,20 @@
         {
           !extraFeatures().listeningActivityDifference ||
               ($rewindReport.jellyfinRewindReport?.featureDelta
-                  ?.listeningActivityDifference?.uniquePlays.albums ??
+                  ?.listeningActivityDifference?.uniquePlays?.albums ??
                   0) >= 0
             ? `more`
             : `less`
         } unique albums.</span>
     </div>
   </div>
+
+  {:else}
+    <p class="mt-16 px-10 text-sm text-balance">
+      Unique tracks, artists and albums can't be compared, because reports from
+      before 2026 didn't count them correctly.
+    </p>
+  {/if}
 
   <div class="mt-24 w-full px-6 flex flex-col items-center gap-2">
     <div class="font-semibold text-xl">
@@ -149,6 +159,14 @@
       }</span> favorites.
     </div>
   </div>
+
+  {#if       informationSource !== "playbackReport" &&
+        ($rewindReport.jellyfinRewindReport?.featureDelta?.year ?? 2026) < 2026}
+    <p class="mt-8 px-10 text-sm text-balance text-orange-400">
+      Older reports counted Jellyfin's own statistics incorrectly, so this
+      comparison is only reliable with Playback Reporting data.
+    </p>
+  {/if}
 
   {#if extraFeatures().listeningActivityDifference}
     <div class="mt-16 w-full px-10">

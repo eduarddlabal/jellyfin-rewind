@@ -215,9 +215,14 @@ export async function getItemsBatched<T>(
       previousItemCount,
       batchSize,
     );
-    if (response.success) {
-      combinedResponse.Items.push(...response.data.Items);
+    if (!response.success) {
+      // a partial library would silently produce wrong statistics
+      return logAndReturn("getItemsBatched", {
+        success: false,
+        reason: response.reason,
+      }) as Result<{ Items: T[] }>;
     }
+    combinedResponse.Items.push(...response.data.Items);
   } while (
     // only continue if new items were added in the last batch
     previousItemCount < combinedResponse.Items.length
@@ -226,7 +231,7 @@ export async function getItemsBatched<T>(
   return logAndReturn("getItemsBatched", {
     success: true,
     data: combinedResponse,
-  });
+  }) as Result<{ Items: T[] }>;
 }
 
 export async function getTracksForLibrary(
@@ -360,7 +365,7 @@ export async function getGenresForLibrary(
 }
 
 export async function loadItemInfoBatched(itemIds: string[]) {
-  let combinedResponse = {
+  const combinedResponse = {
     Items: [] as JellyfinTrack[],
   };
   const batchSize = 200;
@@ -374,17 +379,14 @@ export async function loadItemInfoBatched(itemIds: string[]) {
     response = await loadItemInfo(
       itemIds.slice(batchSize * batchIndex, batchSize * (batchIndex + 1)),
     );
-    if (response.success) {
-      if (!combinedResponse) {
-        combinedResponse = response.data;
-      } else {
-        combinedResponse.Items.push(...response.data.Items);
-      }
-      console.log(
-        `combinedResponse.Items.length:`,
-        combinedResponse.Items.length,
-      );
+    if (!response.success) {
+      return logAndReturn("loadItemInfoBatched", {
+        success: false as const,
+        reason: response.reason,
+      });
     }
+    combinedResponse.Items.push(...response.data.Items);
+    console.log(`combinedResponse.Items.length:`, combinedResponse.Items.length);
   }
 
   return logAndReturn("loadItemInfoBatched", {
@@ -533,7 +535,7 @@ function generateCountsDelta(
     // if it was played this year => all plays from all time included
     // but if it wasn't played this year (only before that) => 0 plays counted
     const jellyfinPlayCount = (item?.UserData?.LastPlayedDate &&
-        new Date(item?.UserData?.LastPlayedDate).getFullYear() < year)
+        new Date(item?.UserData?.LastPlayedDate).getFullYear() >= year)
       ? item?.UserData?.PlayCount ?? 0
       : 0;
     return {
@@ -610,6 +612,12 @@ export function reset() {
   deviceCache.flush();
   clientCache.flush();
   combinedDeviceClientCache.flush();
+  playbackCache.flush();
+  dayOfMonthCache.flush();
+  monthOfYearCache.flush();
+  dayOfWeekCache.flush();
+  hourOfDayCache.flush();
+  dayOfYearCache.flush();
   favorites.v = 0;
   generalCounter.v = new PlaybackCounter(normalCountersInit);
   skipped.v = 0;

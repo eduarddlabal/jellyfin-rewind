@@ -36,11 +36,9 @@ export function stringToUrl(url: string): Result<URL> {
 }
 
 export function getDayOfYear(date: Date) {
-  const firstDay = new Date(date.getFullYear(), 0, 0);
-  const diff = date.getTime() - firstDay.getTime(); // ms
-  const oneDay = 1000 * 60 * 60 * 24;
-  const day = Math.floor(diff / oneDay);
-  return day;
+  // compare calendar dates in UTC so that daylight saving time can't shift days
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return (day - Date.UTC(date.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24);
 }
 
 export function indexOfMax(arr: any[]) {

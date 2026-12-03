@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { FeatureProps } from "$lib/types";
-  import { rewindReport } from "$lib/globals";
+  import { end, rewindReport, start } from "$lib/globals";
+  import { getDayOfYear } from "$lib/utility/other";
   import { onMount } from "svelte";
   import { showAsNumber } from "$lib/utility/format";
   import { Spring } from "svelte/motion";
@@ -9,6 +10,10 @@
 
   const { informationSource, rankingMetric, extraFeatures }: FeatureProps =
     $props();
+
+  // only count days that have already happened if the year is still running
+  const lastDay = new Date(Math.min(Date.now(), end.getTime() - 1));
+  const elapsedDays = lastDay < start ? 0 : getDayOfYear(lastDay);
 
   // svelte-ignore non_reactive_update
   let unavailableOverlay: Unavailable;
@@ -67,11 +72,12 @@
     </div>
     {#if extraFeatures().totalMusicDays}
       {#if       $rewindReport.jellyfinRewindReport.generalStats.totalMusicDays <
-        364}
+        elapsedDays - 1}
         <div>
           <span class="font-semibold text-sm text-center"
-          >What did you do on the {(365 - musicDays.target).toFixed(0)} missing
-            days?!</span>
+          >What did you do on the {
+              Math.max(elapsedDays - musicDays.target, 0).toFixed(0)
+            } missing days?!</span>
         </div>
       {:else}
         <div>

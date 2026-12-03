@@ -1,30 +1,50 @@
+// deno-lint-ignore-file no-explicit-any
 import jellyfin from "$lib/jellyfin/index.ts";
 import type { ListenQueryRow, Result } from "$lib/types.ts";
+import {
+  buildInsertQuery,
+  type ExistingPlay,
+  normalizeId,
+  parseSqlUtc,
+  utcDateCreatedSql,
+} from "$lib/utility/offlinePlays.ts";
 export default async () =>
   (await jellyfin.queryPlaybackReporting()) as Result<ListenQueryRow[]>;
 
-export function uploadOfflinePlaybackQuery(offlinePlays: ListenQueryRow[]) {
-  return `
-  INSERT INTO PlaybackActivity
-  (DateCreated, UserId, ItemId, ItemType, ItemName, PlaybackMethod, ClientName, DeviceName, PlayDuration)
-  VALUES
-    ${
-    offlinePlays.map((play) =>
-      `( '${
-        play.DateCreated.toISOString().slice(0, 19).replace(`T`, ` `)
-      }.0000000', '${
-        play.UserId ?? jellyfin.userId
-      }', '${play.ItemId}', 'Audio', '${
-        play.ItemName.replaceAll?.(`'`, `''`)
-      })', 'OfflinePlay', '${play.ClientName?.replaceAll?.(`'`, `''`)}', '${
-        play.DeviceName.replaceAll(`'`, `''`)
-      }', ${play.PlayDuration ?? 0})`
-    ).join(`,`)
+export async function fetchExistingPlays(
+  userIds: string[],
+): Promise<ExistingPlay[]> {
+  const ids = [...new Set(userIds.map(normalizeId))].filter(Boolean);
+  if (ids.length === 0) return [];
+
+  const resultData = await jellyfin.fetchData(
+    `user_usage_stats/submit_custom_query?stamp=${Date.now()}`,
+    {
+      CustomQueryString:
+        `SELECT ${utcDateCreatedSql} AS DateCreated, UserId, ItemId FROM PlaybackActivity WHERE UserId IN ('${
+          ids.join(`', '`)
+        }')`,
+    },
+  );
+  // never import without knowing what is already there
+  if (!resultData.success) {
+    throw new Error(`Couldn't check for existing plays: ${resultData.reason}`);
   }
-  `;
+  const { colums, results, message } = (resultData as { data: any }).data;
+  if (message && !message.toLowerCase().includes(`query executed`)) {
+    throw new Error(`Couldn't check for existing plays: ${message}`);
+  }
+  if (!results?.length) return [];
+
+  const [date, user, item] = [`DateCreated`, `UserId`, `ItemId`].map((name) =>
+    colums.indexOf(name)
+  );
+  return results.map((row: string[]) => ({
+    userId: row[user],
+    itemId: row[item],
+    time: Math.floor(parseSqlUtc(row[date]).getTime() / 1000),
+  }));
 }
-// GROUP BY ItemId -- don't group so that we can filter out wrong durations
-// LIMIT 200
 
 export async function uploadOfflinePlaybackBatched(
   offlinePlays: ListenQueryRow[],
@@ -47,7 +67,7 @@ export async function uploadOfflinePlaybackBatched(
 async function uploadOfflinePlayback(offlinePlays: ListenQueryRow[]) {
   console.log(`offlinePlays:`, offlinePlays);
   const path = `user_usage_stats/submit_custom_query?stamp=${Date.now()}`;
-  const body = { CustomQueryString: uploadOfflinePlaybackQuery(offlinePlays) };
+  const body = { CustomQueryString: buildInsertQuery(offlinePlays) };
   const resultData = (await jellyfin.fetchData(path, body)) as Result<{
     colums: string[]; //!!! the plugin returns the data with a typo
     results: string[];

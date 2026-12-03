@@ -22,6 +22,7 @@
       ?.[rankingMetric][informationSource]?.slice(1, 5); // first artist excluded
     const randomArtistId = Math.floor(Math.random() * topArtists.length);
     const randomArtist = topArtists[randomArtistId];
+    if (!randomArtist) return;
     console.log(`randomArtist:`, randomArtist);
     showPlaying(`#top-artists-visualizer`, randomArtistId + 1, 5);
 
@@ -30,7 +31,7 @@
     let randomTrack = artistsTracks[randomTrackId];
     console.log(`randomTrack:`, randomTrack);
 
-    fadeToNextTrack({ id: randomTrack.Id });
+    if (randomTrack) fadeToNextTrack({ id: randomTrack.Id });
   }
 
   export function onEnter() {
